@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cat</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #4CAF50;
+        }
+        section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        code {
+            background-color: #f8f8f8;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        pre {
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #cat-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #cat-gallery img {
+            max-width: 200px;
+            border-radius: 8px;
+            box-shadow:  0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .api-key-input {
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 300px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Cat API</h1>
+        <p>The Cat Teste de api gratuita que fornece imagens de gatinhos :3</p>
+    </header>
+    <section id="introdução">
+        <h2>1. Introdução e Registro</h2>
+        <p>A API oferece mais de 60 mil imagens de gatos.</p>
+        <p>Registra-se em <a href="https://thecatapi.com/" target="_blank">thecatapi.com</a> para obter uma chave de API
+            gratuita (1.000 requisições/mês).</p>
+        <p>Base URL: <code>https://api.thecatapi.com/v1/</code></p>
+        <label for="api-key">Insira Sua API Key (opcional para testes básicos):</label>
+        <input type="text" id="api-key" class="api-key-input" placeholder="SUA_cHAVE_AQUI">
+    </section>
+
+    <section id="autenticação">
+        <h2>2. autenticação</h2>
+        <p>Inclua a chave no header: <code>x-api-key: SUA_CHAVE</code>.</p>
+        <p>Exemplo em cURL:</p>
+        <pre><code>curl -h "x-api-key: SUA_CHAVE" https://api.thecatapi.com/v1/images/search</code></pre>
+    </section>
+
+    <section id="endpoints">
+        <h2>3. Endpoints Principais</h2>
+        <h3>Obter Imagens Aleatórias (/images/search)</h3>
+        <p>Retorna imagens aleatórias. Parâmetros: limit, breed_ids, etc.</p>
+        <p>Exemplo: Obter 1 imagem aleatória.</p>
+        <pre><code>GET https://api.thecatapi.com/v1/images/search</code></pre>
+        <button onclick="fetchCats(5)">Carregar 5 Imagens Aleatórias de Gatos</button>
+        <div id="cat-gallery"></div>
+
+        <h3>LIstar Raças (/breeds)</h3>
+        <p>Retorna lista de raças.</p>
+        <pre><code>GET https://api.thecatapi.com/v1/breeds</code></pre>
+        <button onclick="fecthBreeds()">Listar Raças de Gatos</button>
+        <ul id="breeds-list"></ul>
+    </section>
+
+    <section id="exemplos">
+        <h2>4. Exemplos de Código</h2>
+        <h3>JavaSricpt (Fetch API)</h3>
+        <pre><code>const url = "https://api.thecatapi.com/v1/images/search?limit=10";
+const apiKey = "SUA_CHAVE";
+fetch(url, {
+    headers: { "x-api-key": apikey }
+})
+.then(response => response.json())
+.then(data => {
+    data.forEach(cat => console.log(cat.url));
+});</code></pre>
+    </section>
+
+<section id="notas">
+    <h2>5. Notas Importantes</h2>
+    <p>Rate Limits: 1.000/mês ao plano gratuito. Use Postman para testes.</p>
+</section>
+
+<script>
+    async function fetchCats(limit) {
+        const apiKey = document.getElementById('api-key').value;
+        const headers = apiKey ? { 'x-api-key': apikey } : {};
+        const url = `https://api.thecatapi.com/v1/images/search?limit=${limit}`;
+
+        try {
+            const response = await fetch(url, { headers });
+            const data = await response.json();
+            const gallery = document.getElementById('cat-gallery');
+            gallery.innerHTML = '';
+            data.forEach(cat => {
+                const img = document.createElement('img');
+                img.src = cat.url;
+                gallery.appendChild(img);
+            });
+        } catch (error) {
+            console.error('Erro ao carregar imagens', error);
+            alert('Erro ao carregar imagens. Verifique sua API Key ou conexão.');  
+        }
+    }
+
+    async function fecthBreeds() {
+        const apiKey = document.getElementById('api-key').value;
+        const headers = apiKey ? { 'x-api-key' : apiKey } : {};
+        const url = 'https://api.thecatapi.com/v1/breeds';
+
+        try {
+            const response = await fetch(url, { headers });
+            const data = await response.json();
+            const list = document.getElementById('breeds-list');
+            list.innerHTML = '';
+            data.forEach(breed => {
+                const li = document.createElement('li');
+                li.textContent = `${breed.name} - Origem: ${breed.origin}`;
+                list.appendChild(li);      
+            });
+        } catch (error) {
+            console.error('Erro ao carregar raças:', error);
+            alert('Erro ao carregar raças. Verifique sua API Key ou conexão.');    
+        }
+        
+    }
+</script>
+</body>
+</html>
